@@ -10,6 +10,7 @@ import { getPrefixRestriction } from '../config/commands/prefixRestrictions.js';
 import { getGuildConfig } from '../services/config/guildConfig.js';
 import { getCommandPrefix, getBotMessage, isBotOwner, isCommandCategoryEnabled, isMaintenanceMode } from '../config/bot.js';
 import { enforceAbuseProtection, formatCooldownDuration } from '../utils/abuseProtection.js';
+import { handleTtsChannelMessage } from '../services/music/ttsChannel.js';
 import { handleAutoReply } from '../utils/autoReply.js';
 import { createEmbed } from '../utils/embeds.js';
 import { isCommandEnabled } from '../services/commandAccessService.js';
@@ -35,6 +36,9 @@ export default {
       if (countingProcessed) {
         return;
       }
+
+      const ttsPrefix = (await getGuildConfig(client, message.guild.id))?.prefix || getCommandPrefix();
+      await handleTtsChannelMessage(message, client, ttsPrefix).catch((e) => logger.error('Auto-TTS failed:', e));
 
       await handlePrefixCommand(message, client);
 
