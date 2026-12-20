@@ -4,6 +4,8 @@ import { fileURLToPath } from 'url';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
+export const TTS_NODE_NAME = 'TTS';
+
 function parseBoolean(value, defaultValue = false) {
     if (value === undefined || value === null || value === '') {
         return defaultValue;
@@ -51,7 +53,29 @@ function loadNodesFromFile() {
     }
 }
 
+// Optional private Lavalink node with the LavaSrc plugin, used for /tts.
+function getTtsNode() {
+    const host = process.env.LAVALINK_TTS_HOST?.trim();
+    if (!host) {
+        return null;
+    }
+
+    return {
+        host,
+        port: Number(process.env.LAVALINK_TTS_PORT || 2333),
+        password: process.env.LAVALINK_TTS_PASSWORD || process.env.LAVALINK_PASSWORD || 'youshallnotpass',
+        secure: parseBoolean(process.env.LAVALINK_TTS_SECURE, false),
+        name: TTS_NODE_NAME,
+    };
+}
+
 export function getLavalinkNodes() {
+    const nodes = getBaseLavalinkNodes();
+    const ttsNode = getTtsNode();
+    return ttsNode ? [...nodes, ttsNode] : nodes;
+}
+
+function getBaseLavalinkNodes() {
     const fromJson = parseNodesFromEnv();
     if (fromJson?.length) {
         return fromJson;

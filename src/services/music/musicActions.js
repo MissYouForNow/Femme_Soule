@@ -12,6 +12,7 @@ import {
     buildQueuePaginationRow,
     getQueuePageSize,
 } from './musicEmbeds.js';
+import { TTS_NODE_NAME } from '../../config/music/lavalink.js';
 import { refreshPlayerMessage } from './playerHandler.js';
 
 const YOUTUBE_URL_PATTERN = /(?:youtube\.com|youtu\.be)/i;
@@ -282,13 +283,46 @@ export async function playQuery(client, interaction, query) {
 }
 
 export async function speakText(client, interaction, text) {
-    const { player } = await ensurePlayer(client, interaction);
+    assertRiffyAvailable(client);
+    assertInVoice(interaction.member);
 
-    // Riffy builds "<source>:<query>", so this resolves "ftts://<text>" (Lavalink Flowery TTS).
+    const ttsNode = client.riffy.nodeMap.get(TTS_NODE_NAME);
+    if (!ttsNode?.connected) {
+        throw new TitanBotError(
+            'TTS unavailable',
+            ErrorTypes.CONFIGURATION,
+            'Text-to-speech is unavailable right now. The TTS Lavalink node is not connected.',
+        );
+    }
+
+    const channel = interaction.member.voice.channel;
+    assertBotVoicePermissions(channel);
+
+    const guildId = interaction.guild.id;
+    let player = getPlayer(client, guildId);
+    if (player && player.node?.name !== TTS_NODE_NAME) {
+        throw new TitanBotError(
+            'Music is playing',
+            ErrorTypes.USER_INPUT,
+            'Music is playing on another node. Stop it first with **/music stop**, then use /tts.',
+        );
+    }
+
+    if (!player) {
+        player = client.riffy.createPlayer(ttsNode, {
+            guildId,
+            voiceChannel: channel.id,
+            textChannel: interaction.channel.id,
+            deaf: true,
+        });
+    }
+
+    // Riffy builds "<source>:<query>", so this resolves "ftts://<text>" (Flowery TTS).
     const result = await client.riffy.resolve({
         query: `//${text}`,
         source: 'ftts',
         requester: interaction.user,
+        node: ttsNode,
     });
 
     const track = result.tracks?.[0];
@@ -296,7 +330,7 @@ export async function speakText(client, interaction, text) {
         throw new TitanBotError(
             'TTS failed',
             ErrorTypes.CONFIGURATION,
-            'Text-to-speech is unavailable. The Lavalink server needs the LavaSrc plugin with Flowery TTS enabled.',
+            'Text-to-speech failed. The TTS node needs the LavaSrc plugin with Flowery TTS enabled.',
         );
     }
 
