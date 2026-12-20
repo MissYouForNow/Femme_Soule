@@ -10,6 +10,7 @@ import { getPrefixRestriction } from '../config/commands/prefixRestrictions.js';
 import { getGuildConfig } from '../services/config/guildConfig.js';
 import { getCommandPrefix, getBotMessage, isBotOwner, isCommandCategoryEnabled, isMaintenanceMode } from '../config/bot.js';
 import { enforceAbuseProtection, formatCooldownDuration } from '../utils/abuseProtection.js';
+import { handleAutoReply } from '../utils/autoReply.js';
 import { createEmbed } from '../utils/embeds.js';
 import { isCommandEnabled } from '../services/commandAccessService.js';
 import {
@@ -36,6 +37,9 @@ export default {
       }
 
       await handlePrefixCommand(message, client);
+
+      const guildPrefix = (await getGuildConfig(client, message.guild.id))?.prefix || getCommandPrefix();
+      if (!parsePrefixCommand(message.content, guildPrefix)) await handleAutoReply(message).catch((e) => logger.error('Auto-reply failed:', e));
 
       await handleLeveling(message, client);
     } catch (error) {
