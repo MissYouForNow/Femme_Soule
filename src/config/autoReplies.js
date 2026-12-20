@@ -1,0 +1,11 @@
+// Fixed trigger words. Edit this list to change what the bot answers.
+// - triggers: words/phrases (case-insensitive, whole-word match)
+// - reply: text the bot sends
+// - channelIds: optional; only reply in these channels (empty = everywhere)
+export const AUTO_REPLY_COOLDOWN_MS = 30000; // per user, per rule
+
+export const AUTO_REPLIES = [
+  { triggers: ['hello', 'hi there'], reply: 'Hi there!' },
+  { triggers: ['rules'], reply: 'Please read the server rules channel.' },
+  { triggers: ['help me'], reply: 'Need help? Ask in the support channel and someone will assist you.' },
+];
