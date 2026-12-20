@@ -6,6 +6,8 @@ lavalink:
   plugins:
     - dependency: "dev.lavalink.youtube:youtube-plugin:1.13.5"
       snapshot: false
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.1"
+      snapshot: false
   server:
     password: "${LAVALINK_PASSWORD:youshallnotpass}"
     sources:
@@ -25,3 +27,18 @@ plugins:
       - MUSIC
       - ANDROID_TESTSUITE
       - WEB
+
+  lavasrc:
+    providers: []
+    sources:
+      spotify: false
+      applemusic: false
+      deezer: false
+      yandexmusic: false
+      flowerytts: true
+    flowerytts:
+      voice: "${TTS_DEFAULT_VOICE:Default voice}"
+      translate: false
+      silence: 0
+      speed: 1.0
+      audioFormat: "mp3"

@@ -281,6 +281,35 @@ export async function playQuery(client, interaction, query) {
     throw new TitanBotError('No results', ErrorTypes.USER_INPUT, `No results found. (loadType: ${loadType})`);
 }
 
+export async function speakText(client, interaction, text) {
+    const { player } = await ensurePlayer(client, interaction);
+
+    // Riffy builds "<source>:<query>", so this resolves "ftts://<text>" (Lavalink Flowery TTS).
+    const result = await client.riffy.resolve({
+        query: `//${text}`,
+        source: 'ftts',
+        requester: interaction.user,
+    });
+
+    const track = result.tracks?.[0];
+    if (!track) {
+        throw new TitanBotError(
+            'TTS failed',
+            ErrorTypes.CONFIGURATION,
+            'Text-to-speech is unavailable. The Lavalink server needs the LavaSrc plugin with Flowery TTS enabled.',
+        );
+    }
+
+    track.info.requester = interaction.user;
+    const willPlayNow = !player.playing && !player.paused;
+    player.queue.add(track);
+    if (willPlayNow) {
+        await startPlayback(player);
+    }
+
+    return successEmbed('Speaking', `"${text}"`);
+}
+
 export async function skipTrack(client, interaction) {
     const player = getPlayer(client, interaction.guild.id);
     if (!player?.current) {
