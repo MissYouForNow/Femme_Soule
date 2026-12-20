@@ -10,4 +10,5 @@ export const AUTO_REPLIES = [
   { triggers: ['help me'], reply: 'Need help, my Darling? Ask and I will assist you myself, Darling.' },
   { triggers: ['Answer me Femme', "Reply to me"], reply: 'I am so sorry darling~~~' },
   { triggers: ['good bye', "bye"], reply: "I'll be waiting for you in hell..." },
+  { triggers: ['fuck'], reply: "Hey, stop swearing Darling... That is bad!" },
 ];
