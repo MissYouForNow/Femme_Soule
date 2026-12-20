@@ -5,7 +5,7 @@
 export const AUTO_REPLY_COOLDOWN_MS = 30000; // per user, per rule
 
 export const AUTO_REPLIES = [
-  { triggers: ['hello', 'hi there'], reply: 'Hi there, Darling!' },
+  { triggers: ['hello', 'hi there', 'hi'], reply: 'Hi there, Darling!' },
   { triggers: ['rules'], reply: 'Please read the server rules channel, Darling~~~.' },
   { triggers: ['help me'], reply: 'Need help? Ask in the support channel and I will assist you myself, Darling.' },
 ];
